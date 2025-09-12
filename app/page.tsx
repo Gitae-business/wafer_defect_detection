@@ -39,9 +39,13 @@ function WaferList() {
       const { data, lastVisibleId } = await response.json();
       setWafers(data);
       setNextPageId(lastVisibleId);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to fetch wafers:", err);
-      setError(err.message);
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('An unknown error occurred.');
+      }
       setWafers([]);
     } finally {
       setIsLoading(false);
@@ -127,11 +131,11 @@ function WaferList() {
 }
 
 function LoadingAnimation() {
-    return (
-        <div className="flex justify-center items-center p-10">
-            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
-        </div>
-    );
+  return (
+    <div className="flex justify-center items-center p-10">
+      <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+    </div>
+  );
 }
 
 export default function Home() {
