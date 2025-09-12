@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
 import admin from '@/lib/firebaseAdmin';
+import { NextResponse } from 'next/server';
 import { FieldPath } from 'firebase-admin/firestore';
 
 const COLLECTION_NAME = 'wafer_defects';
@@ -13,14 +13,11 @@ export async function GET(request: Request) {
 
     const db = admin.firestore();
     let query = db.collection(COLLECTION_NAME)
-                  .orderBy(FieldPath.documentId())
-                  .limit(limit);
+      .orderBy(FieldPath.documentId())
+      .limit(limit);
 
     if (lastVisibleId) {
-      const lastVisibleDoc = await db.collection(COLLECTION_NAME).doc(lastVisibleId).get();
-      if (lastVisibleDoc.exists) {
-        query = query.startAfter(lastVisibleDoc);
-      }
+      query = query.startAfter(lastVisibleId);
     }
 
     const snapshot = await query.get();
@@ -54,9 +51,9 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ data: waferData, lastVisibleId: newLastVisibleId }, { status: 200 });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error getting documents from Firestore:', error);
-    if (error.code === 'resource-exhausted') {
+    if (error instanceof Error && 'code' in error && error.code === 'resource-exhausted') {
       return NextResponse.json({ error: 'Firebase quota has been exceeded. Please try again later.' }, { status: 429 });
     }
     return NextResponse.json({ error: 'Failed to read data from Firestore' }, { status: 500 });
